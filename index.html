@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ferretería Pringles</title>
+<meta name="description" content="Ferretería y corralón en Almagro, CABA. Calculadora de pintura y cerámica, presupuestos por WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Saira:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday trade: a hardware store counter, practical and quick
+   IDEA the pegboard behind the counter and the paint-mixing chart
+   PICTURE a pegboard wall of hanging tools; below, a live calculator that stacks the paint cans you need
+   COLOUR white ground, safety orange, graphite, pegboard kraft
+   TYPE Saira Condensed 800 (stencil-like trade lettering) + Saira
+   LAYOUT title across the top, pegboard full-bleed beneath; calculator with its stack of cans side by side */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#1b1c1e,#f0efec);--mute:light-dark(#5c5f66,#a8aaaf);--org:#ff6a13;--orgd:light-dark(#d9530a,#ff8a45);--peg:#c99a62;--pegd:#9c7240;--gra:#26282c;--panel:light-dark(#f5f4f1,#1b1c1e);--line:light-dark(#e2e0db,#2e3034)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Saira,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+h1,h2,.c{font-family:"Saira Condensed",sans-serif;font-weight:800;line-height:1.02;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,5.6vw,62px)}
+h2{font-size:clamp(32px,4vw,46px)}
+h3{font-size:19px;margin:0;line-height:1.25}
+p{margin:0}
+.lead{font-size:17px;max-width:60ch;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:4px;font:700 16px Saira,sans-serif;text-decoration:none;border:2px solid transparent;cursor:pointer;white-space:nowrap}
+.pri{background:var(--org);color:#1b1c1e}
+.pri:hover{background:#ff8a45}
+.sec{border-color:var(--ink);color:var(--ink);background:transparent}
+:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+nav{position:sticky;top:0;z-index:5;background:var(--gra);color:#f0efec}
+nav .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;min-height:64px}
+.logo{font:800 24px "Saira Condensed",sans-serif;text-decoration:none;color:#fff}
+.logo span{color:var(--org)}
+.links{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.links a{color:#c8c9cc;text-decoration:none;padding:10px 12px;border-radius:4px;font-weight:600}
+.links a:hover{color:#fff;background:#ffffff14}
+.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end;padding-bottom:24px}
+.hero .lead{margin-top:14px}
+.facts{display:grid;gap:10px}
+.fact{display:flex;gap:12px;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:8px}
+.fact b{font:800 30px "Saira Condensed",sans-serif;white-space:nowrap;color:var(--orgd)}
+.fact span{color:var(--mute)}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:4px}
+.ctas .btn{flex:1 1 150px}
+.fig{position:relative;height:clamp(230px,30vw,380px);background:var(--peg)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.swing{transform-box:fill-box;transform-origin:50% 0;animation:sw 2.8s ease-in-out infinite alternate}
+@keyframes sw{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+@media(prefers-reduced-motion:reduce){.swing{animation:none}}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start;margin-top:24px}
+.tabs{display:flex;gap:0;border-bottom:2px solid var(--ink);margin-top:20px;flex-wrap:wrap}
+.tab{min-height:48px;padding:0 18px;border:0;background:transparent;color:var(--mute);font:700 16px Saira,sans-serif;cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-2px}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--org)}
+.ins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ins .full{grid-column:1/-1}
+.fl{display:grid;gap:6px}
+.lbl{font-weight:700;font-size:15px}
+.unit{display:flex;align-items:center;border:1.5px solid light-dark(#b9b6ae,#45474c);border-radius:4px;background:var(--bg)}
+.unit input{border:0;background:transparent;flex:1;min-height:48px;padding:0 12px;font:600 17px Saira,sans-serif;color:var(--ink);width:100%;font-variant-numeric:tabular-nums}
+.unit input:focus{outline:none}
+.unit:focus-within{outline:3px solid var(--org);outline-offset:2px}
+.unit span{padding:0 12px;color:var(--mute);font-weight:600;white-space:nowrap}
+select{font:16px Saira,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid light-dark(#b9b6ae,#45474c);border-radius:4px;min-height:48px;padding:0 10px;width:100%}
+.seg{display:flex;border:1.5px solid var(--ink);border-radius:4px;overflow:hidden}
+.seg button{flex:1;min-height:46px;border:0;background:var(--bg);color:var(--ink);font:700 15px Saira,sans-serif;cursor:pointer}
+.seg button+button{border-left:1.5px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.out{background:var(--gra);color:#f0efec;border-radius:6px;padding:22px;display:grid;gap:14px;position:sticky;top:88px}
+.out .big{font:800 clamp(44px,6vw,64px)/1 "Saira Condensed",sans-serif;color:var(--org);white-space:nowrap}
+.out .sub{color:#b8babe}
+.cans{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;min-height:120px;padding:12px;border-radius:4px;background:#1b1c1e}
+.can{display:grid;place-items:center;border-radius:4px 4px 6px 6px;color:#1b1c1e;font:800 15px "Saira Condensed",sans-serif;position:relative;background:var(--paint,#ff6a13);box-shadow:inset -8px 0 0 #0000002a,inset 0 6px 0 #ffffff40}
+.can::before{content:"";position:absolute;top:-6px;left:10%;right:10%;height:6px;border-radius:3px 3px 0 0;background:#8d9096}
+.can.l20{width:74px;height:96px}.can.l10{width:60px;height:78px}.can.l4{width:46px;height:60px}.can.l1{width:32px;height:42px;font-size:13px}
+.lines{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:15px}
+.lines span:nth-child(even){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.out .btn{width:100%}
+.sw{display:flex;gap:8px;flex-wrap:wrap}
+.sw button{width:44px;height:44px;border-radius:50%;border:3px solid var(--bg);box-shadow:0 0 0 1.5px var(--line);cursor:pointer}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:24px}
+.cat{border:1px solid var(--line);border-radius:6px;padding:18px;display:grid;gap:8px;align-content:start}
+.cat i{width:44px;height:44px;border-radius:4px;background:var(--org);display:grid;place-items:center}
+.cat i svg{width:24px;height:24px;stroke:#1b1c1e;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.cat p{color:var(--mute);font-size:15px}
+.env{background:var(--org);color:#1b1c1e}
+.env .wrap{display:flex;justify-content:space-between;gap:24px;align-items:center;flex-wrap:wrap}
+.env .btn{background:#1b1c1e;color:#fff}
+.info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+.info p{color:var(--mute)}
+.info strong{color:var(--ink);white-space:nowrap}
+.info h3{margin-bottom:8px}
+footer{background:var(--gra);color:#b8babe;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.out .note{color:#9a9ca1}
+@media(max-width:1000px){.cats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){.hero,.calc{grid-template-columns:minmax(0,1fr)}.out{position:static}.links{display:none}nav .btn{margin-left:auto}}
+@media(max-width:600px){.cats,.info{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<nav><div class="wrap band" style="padding-block:6px">
+  <a class="logo" href="#inicio">FERRETERÍA <span>PRINGLES</span></a>
+  <div class="links"><a href="#calculadora">Calculadora</a><a href="#rubros">Rubros</a><a href="#envios">Envíos</a><a href="#contacto">Contacto</a></div>
+  <a class="btn pri" href="#calculadora">Presupuesto</a>
+</div></nav>
+
+<header id="inicio">
+  <div class="band wrap hero">
+    <div>
+      <h1>Ferretería y corralón en Almagro. Decinos qué vas a hacer y te armamos el pedido.</h1>
+      <p class="lead">Pintura, herramientas, sanitarios, electricidad y materiales. Calculá cuánto necesitás y mandanos la lista por WhatsApp: te la tenemos lista para retirar o te la llevamos.</p>
+    </div>
+    <div class="facts">
+      <div class="fact"><b>+8.000</b><span>artículos en stock</span></div>
+      <div class="fact"><b>24 h</b><span>envío en CABA con camioneta propia</span></div>
+      <div class="ctas"><a class="btn pri" href="#calculadora">Calcular materiales</a><a class="btn sec" href="#rubros">Rubros</a></div>
+    </div>
+  </div>
+  <div class="fig" aria-label="Ilustración de un panel perforado con herramientas colgadas">
+    <svg viewBox="0 0 1200 380" preserveAspectRatio="xMidYMax slice" role="img">
+      <defs>
+        <pattern id="holes" width="30" height="30" patternUnits="userSpaceOnUse"><circle cx="15" cy="15" r="3.4" fill="#7d5a30"/><circle cx="15.8" cy="15.8" r="3.4" fill="#e2bb86" opacity=".35"/></pattern>
+      </defs>
+      <rect width="1200" height="380" fill="#c99a62"/>
+      <rect width="1200" height="380" fill="url(#holes)"/>
+      <rect y="350" width="1200" height="30" fill="#26282c"/>
+      <rect y="344" width="1200" height="8" fill="#3a3d42"/>
+      <g id="tools"></g>
+    </svg>
+  </div>
+</header>
+
+<section class="band" id="calculadora">
+  <div class="wrap">
+    <h2>Calculá cuánto material necesitás</h2>
+    <div class="tabs" role="tablist" id="tabs"><button class="tab" role="tab" aria-selected="true" data-t="pintura">Pintura</button><button class="tab" role="tab" aria-selected="false" data-t="ceramica">Cerámica</button></div>
+    <div class="calc">
+      <form class="ins" id="fp" novalidate></form>
+      <div class="out" aria-live="polite">
+        <span class="sub" id="olab">Necesitás</span>
+        <div class="big" id="obig"></div>
+        <div class="cans" id="cans"></div>
+        <div class="lines" id="olines"></div>
+        <a class="btn pri" id="owa" href="#" target="_blank" rel="noopener">Pedir este presupuesto</a>
+        <p class="note" id="onote"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="rubros" style="background:var(--panel)">
+  <div class="wrap">
+    <h2>Rubros</h2>
+    <div class="cats" id="cats"></div>
+  </div>
+</section>
+
+<section class="band env" id="envios">
+  <div class="wrap">
+    <div><h2>Envío en 24 h a todo CABA</h2><p style="margin-top:8px;max-width:56ch">Sin cargo en Almagro, Boedo, Caballito y Balvanera para compras desde $ 150.000. Materiales pesados con camioneta propia.</p></div>
+    <a class="btn" href="#calculadora">Armar pedido</a>
+  </div>
+</section>
+
+<section class="band" id="contacto">
+  <div class="wrap info">
+    <div><h3>Local y corralón</h3><p><strong>Pringles 820</strong>, Almagro, CABA.<br>Carga y descarga sobre la calle Pringles.</p></div>
+    <div><h3>Contacto</h3><p>WhatsApp: <strong>11 5555-0136</strong><br>Email: <strong>ventas@ferreteriapringles.com.ar</strong></p></div>
+    <div><h3>Horarios</h3><p>Lunes a viernes de 8 a 19 h.<br>Sábados de 8 a 14 h.</p></div>
+  </div>
+</section>
+
+<footer class="band" style="padding-block:24px"><div class="wrap">
+  <span>Ferretería Pringles · Almagro, CABA</span>
+  <span>Página de ejemplo: el comercio, sus datos y precios son ficticios.</span>
+</div></footer>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const num = id => Math.max(0, parseFloat(String($(id).value).replace(',', '.')) || 0);
+  const money = n => '$ ' + Math.round(n).toLocaleString('es-AR');
+  const wa = t => 'https://wa.me/5491155550136?text=' + encodeURIComponent(t);
+  const COL = [['Blanco', '#f4f2ec'], ['Gris perla', '#c9ccd1'], ['Arena', '#e3cfa6'], ['Terracota', '#c8623d'], ['Verde salvia', '#9fb59a'], ['Azul petróleo', '#2f5d6e']];
+  const PR = {20:98000, 10:54000, 4:24500, 1:7900};
+  const st = {tab:'pintura', col:0, sup:'int'};
+
+  // pegboard tools
+  const T = [
+    `<g transform="translate(120 60)"><rect x="-4" y="0" width="8" height="30" fill="#5a5d63"/><rect x="-14" y="26" width="28" height="110" rx="10" fill="#ff6a13"/><rect x="-6" y="136" width="12" height="80" fill="#c9ccd1"/></g>`,
+    `<g transform="translate(260 50)"><path d="M0 0v40" stroke="#5a5d63" stroke-width="6"/><rect x="-60" y="36" width="120" height="34" rx="6" fill="#3a3d42"/><rect x="-8" y="70" width="16" height="140" rx="6" fill="#b5835a"/></g>`,
+    `<g transform="translate(420 60)"><path d="M0 0v24" stroke="#5a5d63" stroke-width="6"/><path d="M-30 24h60l-6 160h-48z" fill="#26282c"/><path d="M-22 40h44" stroke="#ff6a13" stroke-width="8"/></g>`,
+    `<g transform="translate(560 40)"><path d="M0 0v30" stroke="#5a5d63" stroke-width="6"/><circle cx="0" cy="70" r="44" fill="#ffcc33"/><circle cx="0" cy="70" r="16" fill="#26282c"/><rect x="-6" y="114" width="12" height="40" fill="#ffcc33"/></g>`,
+    `<g transform="translate(700 60)"><path d="M0 0v30" stroke="#5a5d63" stroke-width="6"/><rect x="-16" y="26" width="32" height="70" rx="6" fill="#26282c"/><path d="M-10 96l-6 120M10 96l6 120" stroke="#c9ccd1" stroke-width="10" stroke-linecap="round"/></g>`,
+    `<g transform="translate(840 50)"><path d="M0 0v30" stroke="#5a5d63" stroke-width="6"/><rect x="-50" y="30" width="100" height="70" rx="10" fill="#ff6a13"/><rect x="-36" y="100" width="26" height="70" rx="8" fill="#26282c"/><rect x="30" y="50" width="70" height="14" rx="4" fill="#c9ccd1"/></g>`,
+    `<g transform="translate(1000 60)"><path d="M0 0v30" stroke="#5a5d63" stroke-width="6"/><rect x="-40" y="30" width="80" height="16" rx="4" fill="#c9ccd1"/><path d="M-40 46h80l-10 150h-60z" fill="#3a3d42"/><rect x="-6" y="46" width="12" height="150" fill="#ff6a13"/></g>`,
+    `<g transform="translate(1110 50)"><path d="M0 0v20" stroke="#5a5d63" stroke-width="6"/><circle cx="0" cy="60" r="40" fill="none" stroke="#26282c" stroke-width="12"/><circle cx="0" cy="60" r="40" fill="none" stroke="#ff6a13" stroke-width="4" stroke-dasharray="8 10"/></g>`
+  ];
+  $('tools').innerHTML = T.map((t, i) => i === 3 ? t.replace('<g transform', '<g class="swing"><g transform') + '</g>' : t).join('');
+
+  // forms
+  const FORMS = {
+    pintura: `<div class="fl full"><span class="lbl" id="sl">Superficie</span><div class="seg" id="sup" role="group" aria-labelledby="sl"><button type="button" data-v="int" aria-pressed="true">Interior</button><button type="button" data-v="ext" aria-pressed="false">Exterior</button><button type="button" data-v="cie" aria-pressed="false">Cielorraso</button></div></div>
+      <div class="fl"><label class="lbl" for="lar">Largo del ambiente</label><div class="unit"><input id="lar" inputmode="decimal" value="4"><span>m</span></div></div>
+      <div class="fl"><label class="lbl" for="anc">Ancho</label><div class="unit"><input id="anc" inputmode="decimal" value="3,5"><span>m</span></div></div>
+      <div class="fl"><label class="lbl" for="alt">Alto</label><div class="unit"><input id="alt" inputmode="decimal" value="2,6"><span>m</span></div></div>
+      <div class="fl"><label class="lbl" for="abe">Puertas y ventanas</label><div class="unit"><input id="abe" inputmode="numeric" value="2"><span>unid.</span></div></div>
+      <div class="fl"><label class="lbl" for="man">Manos</label><select id="man"><option value="1">1 mano</option><option value="2" selected>2 manos</option><option value="3">3 manos</option></select></div>
+      <div class="fl"><label class="lbl" for="ren">Pintura</label><select id="ren"><option value="10">Látex económico (10 m²/L)</option><option value="12" selected>Látex premium (12 m²/L)</option><option value="8">Esmalte / exterior (8 m²/L)</option></select></div>
+      <div class="fl full"><span class="lbl" id="cl">Color</span><div class="sw" id="sw" role="group" aria-labelledby="cl"></div></div>`,
+    ceramica: `<div class="fl"><label class="lbl" for="clar">Largo del piso</label><div class="unit"><input id="clar" inputmode="decimal" value="3"><span>m</span></div></div>
+      <div class="fl"><label class="lbl" for="canc">Ancho</label><div class="unit"><input id="canc" inputmode="decimal" value="2,4"><span>m</span></div></div>
+      <div class="fl"><label class="lbl" for="caja">Rinde por caja</label><select id="caja"><option value="1.44">Porcelanato 60×60 (1,44 m²)</option><option value="2" selected>Cerámica 45×45 (2 m²)</option><option value="1.5">Cerámica 33×33 (1,5 m²)</option></select></div>
+      <div class="fl"><label class="lbl" for="desp">Desperdicio por cortes</label><select id="desp"><option value=".05">5% (ambiente simple)</option><option value=".1" selected>10% (recomendado)</option><option value=".15">15% (colocación en diagonal)</option></select></div>`
+  };
+  const build = () => {
+    $('fp').innerHTML = FORMS[st.tab];
+    if (st.tab === 'pintura') {
+      $('sw').innerHTML = COL.map((c, i) => `<button type="button" style="background:${c[1]}" aria-label="${c[0]}" title="${c[0]}" aria-pressed="${i === st.col}" data-i="${i}"></button>`).join('');
+      for (const b of $('sup').children) b.setAttribute('aria-pressed', b.dataset.v === st.sup);
+      $('sw').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.col = +b.dataset.i; for (const c of $('sw').children) c.setAttribute('aria-pressed', c === b); calc(); });
+      $('sup').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.sup = b.dataset.v; for (const c of $('sup').children) c.setAttribute('aria-pressed', c === b); calc(); });
+    }
+    calc();
+  };
+  $('fp').addEventListener('input', () => calc());
+  $('fp').addEventListener('submit', e => e.preventDefault());
+  $('tabs').addEventListener('click', e => {
+    const b = e.target.closest('.tab'); if (!b) return;
+    st.tab = b.dataset.t;
+    for (const c of $('tabs').children) c.setAttribute('aria-selected', c === b);
+    build();
+  });
+
+  const pack = L => {
+    let r = Math.ceil(L), out = [];
+    for (const s of [20, 10, 4, 1]) while (r >= s || (s === 1 && r > 0)) { out.push(s); r -= s; if (s === 1 && r <= 0) break; }
+    // prefer one bigger can when cheaper
+    const n4 = out.filter(x => x === 1).length;
+    if (n4 >= 3) { out = out.filter(x => x !== 1); out.push(4); }
+    return out.sort((a, b) => b - a);
+  };
+  const calc = () => {
+    if (st.tab === 'pintura') {
+      const l = num('lar'), a = num('anc'), h = num('alt'), ab = num('abe'), m = +$('man').value, r = +$('ren').value;
+      const area = st.sup === 'cie' ? l * a : Math.max(0, 2 * (l + a) * h - ab * 1.8);
+      const L = area * m / r;
+      const cans = L > 0 ? pack(L) : [];
+      const total = cans.reduce((s, c) => s + PR[c], 0);
+      const col = COL[st.col];
+      $('olab').textContent = 'Necesitás aproximadamente';
+      $('obig').textContent = L > 0 ? L.toLocaleString('es-AR', {maximumFractionDigits:1}) + ' litros' : '0 litros';
+      $('cans').innerHTML = cans.length ? cans.map(c => `<span class="can l${c}" style="--paint:${col[1]}">${c} L</span>`).join('') : '<span class="sub">Completá las medidas</span>';
+      const rows = [['Superficie a pintar', area.toLocaleString('es-AR', {maximumFractionDigits:1}) + ' m²'], ['Latas sugeridas', cans.length ? cans.map(c => c + ' L').join(' + ') : '—'], ['Precio estimado', money(total)]];
+      $('olines').innerHTML = rows.map(r => `<span>${r[0]}</span><span>${r[1]}</span>`).join('');
+      $('onote').textContent = 'Se descuentan 1,8 m² por cada puerta o ventana. Precios de ejemplo.';
+      $('owa').href = wa(`Hola, quiero presupuesto de pintura ${col[0].toLowerCase()} (${$('ren').selectedOptions[0].text}).\nSuperficie: ${area.toFixed(1)} m², ${m} manos.\nLatas: ${cans.map(c => c + ' L').join(' + ') || '-'}`);
+    } else {
+      const area = num('clar') * num('canc'), c = +$('caja').value, d = +$('desp').value;
+      const need = area * (1 + d), cajas = Math.ceil(need / c);
+      const adh = Math.ceil(area / 5), pas = Math.max(1, Math.ceil(area / 8));
+      $('olab').textContent = 'Necesitás';
+      $('obig').textContent = cajas + (cajas === 1 ? ' caja' : ' cajas');
+      $('cans').innerHTML = cajas ? Array.from({length:Math.min(cajas, 24)}, () => '<span class="can l1" style="--paint:#c9ccd1;border-radius:2px"></span>').join('') + (cajas > 24 ? `<span class="sub">+${cajas - 24}</span>` : '') : '<span class="sub">Completá las medidas</span>';
+      const rows = [['Superficie', area.toLocaleString('es-AR', {maximumFractionDigits:2}) + ' m²'], ['Con desperdicio', need.toLocaleString('es-AR', {maximumFractionDigits:2}) + ' m²'], ['Adhesivo (bolsas de 30 kg)', adh], ['Pastina (kg)', pas]];
+      $('olines').innerHTML = rows.map(r => `<span>${r[0]}</span><span>${r[1]}</span>`).join('');
+      $('onote').textContent = 'Adhesivo: una bolsa cada 5 m². Cálculo orientativo.';
+      $('owa').href = wa(`Hola, quiero presupuesto de cerámica: ${$('caja').selectedOptions[0].text}.\nSuperficie: ${area.toFixed(2)} m² (${cajas} cajas con ${d * 100}% de desperdicio).\nAdhesivo: ${adh} bolsas. Pastina: ${pas} kg.`);
+    }
+  };
+
+  const CATS = [
+    ['Pinturería', 'Látex, esmaltes, impermeabilizantes y accesorios. Preparamos color en el momento.', '<path d="M4 4h12v5H4zM16 6h3v5h-8v3M10 14h2v7h-2z"/>'],
+    ['Herramientas', 'Manuales y eléctricas de primeras marcas, con garantía oficial.', '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>'],
+    ['Sanitarios', 'Caños, conexiones, griferías y repuestos de depósito.', '<path d="M4 10h10a4 4 0 0 1 4 4v6M8 6v4M14 20h8"/>'],
+    ['Electricidad', 'Cables, térmicas, disyuntores, iluminación LED.', '<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>'],
+    ['Corralón', 'Cemento, cal, arena, ladrillos y hierro. Entrega con camioneta.', '<path d="M3 20h18M5 20V10h6v10M11 20V6h8v14"/>'],
+    ['Cerámicos', 'Pisos, revestimientos, adhesivos y pastinas.', '<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/>'],
+    ['Bulonería', 'Tornillos, tarugos, bulones y fijaciones por unidad o por kilo.', '<path d="M9 3h6v4H9zM12 7v14M9 11h6M9 15h6"/>'],
+    ['Copias de llaves', 'Comunes, de seguridad y llaves de auto con chip.', '<circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M15 12v2"/>']
+  ];
+  $('cats').innerHTML = CATS.map(c => `<div class="cat"><i><svg viewBox="0 0 24 24">${c[2]}</svg></i><h3>${c[0]}</h3><p>${c[1]}</p></div>`).join('');
+  build();
+}
+</script>
+</body>
+</html>
